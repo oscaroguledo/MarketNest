@@ -1,0 +1,8 @@
+A safer approach is called Expand and Contract.
+
+Phase	Action
+1. Expand	Introduce the replacement column
+2. Migrate	Transfer or synchronize existing data
+3. Update	Change the application to use the replacement
+4. Verify	Confirm old and new application versions work
+5. Contract	Remove the obsolete column after verification
