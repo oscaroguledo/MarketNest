@@ -28,6 +28,12 @@
 	</scm>
 	<properties>
 		<java.version>21</java.version>
+		<!-- Used by `./mvnw clean compile liquibase:diff`; override any of them with -D, e.g. -Dmigration.name=create_vendor -->
+		<migration.name>changes</migration.name>
+		<migration.db.url>jdbc:postgresql://localhost:5432/pafare_db</migration.db.url>
+		<migration.db.username>postgres</migration.db.username>
+		<migration.db.password>postgres</migration.db.password>
+		<maven.build.timestamp.format>yyyyMMddHHmmss</maven.build.timestamp.format>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -131,6 +137,66 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<!--
+				Generates Liquibase changelogs from the JPA entities.
+				Run: ./mvnw clean compile liquibase:diff -Dmigration.name=create_vendor
+				It compares the entities with the database and writes only the difference to
+				src/main/resources/db/changelog/changes/<timestamp>_<name>.yaml
+			-->
+			<plugin>
+				<groupId>org.liquibase</groupId>
+				<artifactId>liquibase-maven-plugin</artifactId>
+				<version>${liquibase.version}</version>
+				<configuration>
+					<searchPath>src/main/resources</searchPath>
+					<changeLogFile>db/changelog/db.changelog-master.yaml</changeLogFile>
+					<url>${migration.db.url}</url>
+					<username>${migration.db.username}</username>
+					<password>${migration.db.password}</password>
+					<referenceUrl>hibernate:spring:com.pafare?dialect=org.hibernate.dialect.PostgreSQLDialect&amp;hibernate.physical_naming_strategy=org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy&amp;hibernate.implicit_naming_strategy=org.springframework.boot.hibernate.SpringImplicitNamingStrategy</referenceUrl>
+					<diffChangeLogFile>src/main/resources/db/changelog/changes/${maven.build.timestamp}_${migration.name}.yaml</diffChangeLogFile>
+					<changeSetAuthor>pafare</changeSetAuthor>
+					<diffExcludeObjects>table:databasechangelog, table:databasechangeloglock</diffExcludeObjects>
+				</configuration>
+				<dependencies>
+					<dependency>
+						<groupId>org.liquibase.ext</groupId>
+						<artifactId>liquibase-hibernate7</artifactId>
+						<version>${liquibase.version}</version>
+					</dependency>
+					<dependency>
+						<groupId>org.postgresql</groupId>
+						<artifactId>postgresql</artifactId>
+						<version>${postgresql.version}</version>
+					</dependency>
+					<!-- The Hibernate add-on needs these, at the same versions the app uses -->
+					<dependency>
+						<groupId>org.hibernate.orm</groupId>
+						<artifactId>hibernate-core</artifactId>
+						<version>${hibernate.version}</version>
+					</dependency>
+					<dependency>
+						<groupId>org.springframework</groupId>
+						<artifactId>spring-orm</artifactId>
+						<version>${spring-framework.version}</version>
+					</dependency>
+					<dependency>
+						<groupId>org.springframework</groupId>
+						<artifactId>spring-context</artifactId>
+						<version>${spring-framework.version}</version>
+					</dependency>
+					<dependency>
+						<groupId>org.springframework.boot</groupId>
+						<artifactId>spring-boot-hibernate</artifactId>
+						<version>${project.parent.version}</version>
+					</dependency>
+					<dependency>
+						<groupId>jakarta.validation</groupId>
+						<artifactId>jakarta.validation-api</artifactId>
+						<version>${jakarta-validation.version}</version>
+					</dependency>
+				</dependencies>
 			</plugin>
 		</plugins>
 	</build>
