@@ -1,1 +1,0 @@
--- shipping module schema
