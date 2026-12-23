@@ -20,11 +20,11 @@ Each module is a package under `src/main/java/com/pafare/`:
 
 ## Requirements
 
-- **JDK 21.** Maven uses `JAVA_HOME`, so it must point at JDK 21. Check with `./mvnw -v`.
+- **JDK 25 (LTS).** Maven uses `JAVA_HOME`, so it must point at JDK 25. Check with `./mvnw -v`.
   With Homebrew:
   ```bash
-  brew install openjdk@21
-  export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+  brew install openjdk@25
+  export JAVA_HOME=/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home
   ```
 - **Docker**, to run PostgreSQL and Redis.
 - You don't need to install Maven; use the `./mvnw` wrapper.
