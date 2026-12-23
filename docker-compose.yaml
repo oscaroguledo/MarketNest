@@ -2,7 +2,7 @@ services:
   postgres:
     image: postgres:17
     environment:
-      POSTGRES_DB: pafare_db
+      POSTGRES_DB: marketnest_db
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:

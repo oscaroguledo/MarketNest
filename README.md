@@ -1,10 +1,10 @@
-# Pafare
+# MarketNest
 
 Spring Boot 4 e-commerce backend, built as a modular monolith.
 
 ## Modules
 
-Each module is a package under `src/main/java/com/pafare/`:
+Each module is a package under `src/main/java/com/marketnest/`:
 
 | Module | Responsibility |
 |---|---|
@@ -100,13 +100,13 @@ changelog YAML by hand.
 
 ### Using a different database
 
-The diff connects to `jdbc:postgresql://localhost:5432/pafare_db` as `postgres`/`postgres` by
+The diff connects to `jdbc:postgresql://localhost:5432/marketnest_db` as `postgres`/`postgres` by
 default. To use another database, override any of these:
 
 ```bash
 ./mvnw clean compile liquibase:diff \
   -Dmigration.name=create_vendor \
-  -Dmigration.db.url=jdbc:postgresql://localhost:5433/pafare_db \
+  -Dmigration.db.url=jdbc:postgresql://localhost:5433/marketnest_db \
   -Dmigration.db.username=postgres \
   -Dmigration.db.password=secret
 ```

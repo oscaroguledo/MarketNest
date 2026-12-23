@@ -8,8 +8,8 @@
 		<version>4.2.1</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.pafare</groupId>
-	<artifactId>pafare</artifactId>
+	<groupId>com.marketnest</groupId>
+	<artifactId>marketnest</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name/>
 	<description/>
@@ -30,7 +30,7 @@
 		<java.version>25</java.version>
 		<!-- Used by `./mvnw clean compile liquibase:diff`; override any of them with -D, e.g. -Dmigration.name=create_vendor -->
 		<migration.name>changes</migration.name>
-		<migration.db.url>jdbc:postgresql://localhost:5432/pafare_db</migration.db.url>
+		<migration.db.url>jdbc:postgresql://localhost:5432/marketnest_db</migration.db.url>
 		<migration.db.username>postgres</migration.db.username>
 		<migration.db.password>postgres</migration.db.password>
 		<maven.build.timestamp.format>yyyyMMddHHmmss</maven.build.timestamp.format>
@@ -154,9 +154,9 @@
 					<url>${migration.db.url}</url>
 					<username>${migration.db.username}</username>
 					<password>${migration.db.password}</password>
-					<referenceUrl>hibernate:spring:com.pafare?dialect=org.hibernate.dialect.PostgreSQLDialect&amp;hibernate.physical_naming_strategy=org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy&amp;hibernate.implicit_naming_strategy=org.springframework.boot.hibernate.SpringImplicitNamingStrategy</referenceUrl>
+					<referenceUrl>hibernate:spring:com.marketnest?dialect=org.hibernate.dialect.PostgreSQLDialect&amp;hibernate.physical_naming_strategy=org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy&amp;hibernate.implicit_naming_strategy=org.springframework.boot.hibernate.SpringImplicitNamingStrategy</referenceUrl>
 					<diffChangeLogFile>src/main/resources/db/changelog/changes/${maven.build.timestamp}_${migration.name}.yaml</diffChangeLogFile>
-					<changeSetAuthor>pafare</changeSetAuthor>
+					<changeSetAuthor>marketnest</changeSetAuthor>
 					<diffExcludeObjects>table:databasechangelog, table:databasechangeloglock</diffExcludeObjects>
 				</configuration>
 				<dependencies>
