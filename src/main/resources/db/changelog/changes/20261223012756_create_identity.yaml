@@ -1,0 +1,410 @@
+databaseChangeLog:
+- changeSet:
+    id: 1797989279899-1
+    author: marketnest
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: permissionsPK
+            name: id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: updated_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: code
+            type: VARCHAR(100)
+        - column:
+            name: description
+            type: VARCHAR(255)
+        tableName: permissions
+- changeSet:
+    id: 1797989279899-2
+    author: marketnest
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: role_permissionsPK
+            name: id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: updated_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: permission_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: role_id
+            type: UUID
+        tableName: role_permissions
+- changeSet:
+    id: 1797989279899-3
+    author: marketnest
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: rolesPK
+            name: id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: updated_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            name: description
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            name: name
+            type: VARCHAR(50)
+        tableName: roles
+- changeSet:
+    id: 1797989279899-4
+    author: marketnest
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: user_addressesPK
+            name: id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: updated_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: address_line1
+            type: VARCHAR(255)
+        - column:
+            name: address_line2
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            name: city
+            type: VARCHAR(100)
+        - column:
+            constraints:
+              nullable: false
+            name: country_code
+            type: VARCHAR(2)
+        - column:
+            constraints:
+              nullable: false
+            name: is_default
+            type: BOOLEAN
+        - column:
+            name: postal_code
+            type: VARCHAR(20)
+        - column:
+            name: state
+            type: VARCHAR(100)
+        - column:
+            constraints:
+              nullable: false
+            name: type
+            type: VARCHAR(20)
+        - column:
+            constraints:
+              nullable: false
+            name: user_id
+            type: UUID
+        tableName: user_addresses
+- changeSet:
+    id: 1797989279899-5
+    author: marketnest
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: usersPK
+            name: id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: updated_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: email
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            name: email_verified
+            type: BOOLEAN
+        - column:
+            constraints:
+              nullable: false
+            name: first_name
+            type: VARCHAR(100)
+        - column:
+            constraints:
+              nullable: false
+            name: language
+            type: VARCHAR(10)
+        - column:
+            name: last_login_at
+            type: TIMESTAMP(6) WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            name: last_name
+            type: VARCHAR(100)
+        - column:
+            constraints:
+              nullable: false
+            name: password_hash
+            type: VARCHAR(255)
+        - column:
+            name: phone_number
+            type: VARCHAR(30)
+        - column:
+            constraints:
+              nullable: false
+            name: status
+            type: VARCHAR(30)
+        - column:
+            constraints:
+              nullable: false
+            name: user_type
+            type: VARCHAR(20)
+        - column:
+            name: role_id
+            type: UUID
+        tableName: users
+- changeSet:
+    id: 1797989279899-6
+    author: marketnest
+    changes:
+    - addUniqueConstraint:
+        columnNames: code
+        constraintName: uk_permissions_code
+        tableName: permissions
+- changeSet:
+    id: 1797989279899-7
+    author: marketnest
+    changes:
+    - addUniqueConstraint:
+        columnNames: role_id, permission_id
+        constraintName: uk_role_permissions_role_permission
+        tableName: role_permissions
+- changeSet:
+    id: 1797989279899-8
+    author: marketnest
+    changes:
+    - addUniqueConstraint:
+        columnNames: name
+        constraintName: uk_roles_name
+        tableName: roles
+- changeSet:
+    id: 1797989279899-9
+    author: marketnest
+    changes:
+    - addUniqueConstraint:
+        columnNames: email
+        constraintName: uk_users_email
+        tableName: users
+- changeSet:
+    id: 1797989279899-10
+    author: marketnest
+    changes:
+    - createIndex:
+        columns:
+        - column:
+            name: permission_id
+        indexName: idx_role_permissions_permission_id
+        tableName: role_permissions
+- changeSet:
+    id: 1797989279899-11
+    author: marketnest
+    changes:
+    - createIndex:
+        columns:
+        - column:
+            name: user_id
+        indexName: idx_user_addresses_user_id
+        tableName: user_addresses
+- changeSet:
+    id: 1797989279899-12
+    author: marketnest
+    changes:
+    - createIndex:
+        columns:
+        - column:
+            name: role_id
+        indexName: idx_users_role_id
+        tableName: users
+- changeSet:
+    id: 1797989279899-13
+    author: marketnest
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: permission_id
+        baseTableName: role_permissions
+        constraintName: fk_role_permissions_permission
+        deferrable: false
+        initiallyDeferred: false
+        referencedColumnNames: id
+        referencedTableName: permissions
+        validate: true
+- changeSet:
+    id: 1797989279899-14
+    author: marketnest
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: role_id
+        baseTableName: role_permissions
+        constraintName: fk_role_permissions_role
+        deferrable: false
+        initiallyDeferred: false
+        referencedColumnNames: id
+        referencedTableName: roles
+        validate: true
+- changeSet:
+    id: 1797989279899-15
+    author: marketnest
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: user_id
+        baseTableName: user_addresses
+        constraintName: fk_user_addresses_user
+        deferrable: false
+        initiallyDeferred: false
+        referencedColumnNames: id
+        referencedTableName: users
+        validate: true
+- changeSet:
+    id: 1797989279899-16
+    author: marketnest
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: role_id
+        baseTableName: users
+        constraintName: fk_users_role
+        deferrable: false
+        initiallyDeferred: false
+        referencedColumnNames: id
+        referencedTableName: roles
+        validate: true
+
+# Written by hand: JPA annotations cannot express these two rules.
+- changeSet:
+    id: 1797989279899-17
+    author: marketnest
+    comment: Only STAFF users may have a role.
+    changes:
+    - sql:
+        sql: >
+          ALTER TABLE users
+            ADD CONSTRAINT ck_users_role_only_for_staff
+            CHECK (user_type = 'STAFF' OR role_id IS NULL);
+    rollback:
+    - sql:
+        sql: ALTER TABLE users DROP CONSTRAINT ck_users_role_only_for_staff;
+- changeSet:
+    id: 1797989279899-18
+    author: marketnest
+    comment: >
+      At most one default address per user. Deferred to commit, so switching the
+      default (set new, clear old) never fails partway through.
+    changes:
+    - sql:
+        sql: >
+          ALTER TABLE user_addresses
+            ADD CONSTRAINT uk_user_addresses_one_default
+            EXCLUDE USING btree (user_id WITH =) WHERE (is_default)
+            DEFERRABLE INITIALLY DEFERRED;
+    rollback:
+    - sql:
+        sql: ALTER TABLE user_addresses DROP CONSTRAINT uk_user_addresses_one_default;

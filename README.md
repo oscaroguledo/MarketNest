@@ -31,7 +31,8 @@ Each module is a package under `src/main/java/com/marketnest/`:
 
 ## Running the app
 
-1. Start PostgreSQL (port 5432) and Redis (port 6379):
+1. Start PostgreSQL (port 5433) and Redis (port 6378). They use these instead of the usual 5432 and 6379
+   so they don't clash with other projects running on this machine:
    ```bash
    docker compose up -d
    ```
@@ -100,7 +101,7 @@ changelog YAML by hand.
 
 ### Using a different database
 
-The diff connects to `jdbc:postgresql://localhost:5432/marketnest_db` as `postgres`/`postgres` by
+The diff connects to `jdbc:postgresql://localhost:5433/marketnest_db` as `postgres`/`postgres` by
 default. To use another database, override any of these:
 
 ```bash
