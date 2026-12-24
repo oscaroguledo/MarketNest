@@ -12,6 +12,7 @@ import com.marketnest.identity.internal.entity.UserAddress;
 import com.marketnest.identity.internal.entity.UserAddress.AddressType;
 import com.marketnest.shared.persistence.JpaAuditingConfig;
 import com.marketnest.shared.persistence.PostgresContainerConfig;
+import java.util.UUID;
 import org.hibernate.Hibernate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -94,6 +95,27 @@ class UserRepositoryTest {
         User found = users.findWithPermissionsByEmail("ada@example.com").orElseThrow();
 
         assertThat(found.getRole()).isNull();
+    }
+
+    @Test
+    void findWithPermissionsByIdLoadsRoleAndPermissions() {
+        Permission export = em.persist(new Permission("report:export", null));
+        Role role = new Role("MERCHANDISER", null);
+        role.addPermission(export);
+        em.persist(role);
+
+        User staff = new User("Chidi", "Eze", "chidi@example.com", "hash", UserType.STAFF);
+        staff.setRole(role);
+        UUID id = save(staff).getId();
+
+        User found = users.findWithPermissionsById(id).orElseThrow();
+        em.clear();
+
+        assertThat(Hibernate.isInitialized(found.getRole())).isTrue();
+        assertThat(found.getRole().getRolePermissions())
+            .extracting(RolePermission::getPermission)
+            .extracting(Permission::getCode)
+            .containsExactly("report:export");
     }
 
     @Test
