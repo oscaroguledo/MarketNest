@@ -40,11 +40,23 @@ public class Role extends AuditableEntity {
     }
 
     public void addPermission(Permission permission) {
+        if (hasPermission(permission)) {
+            return;
+        }
         rolePermissions.add(new RolePermission(this, permission));
     }
 
     public void removePermission(Permission permission) {
-        rolePermissions.removeIf(rp -> rp.getPermission().equals(permission));
+        rolePermissions.removeIf(rp -> samePermission(rp.getPermission(), permission));
+    }
+
+    public boolean hasPermission(Permission permission) {
+        return rolePermissions.stream().anyMatch(rp -> samePermission(rp.getPermission(), permission));
+    }
+
+    // by id, so a permission loaded in another transaction still matches
+    private static boolean samePermission(Permission a, Permission b) {
+        return a == b || (a.getId() != null && a.getId().equals(b.getId()));
     }
 
     public UUID getId() {
