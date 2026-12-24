@@ -119,6 +119,8 @@ These settings are read from environment variables (see `src/main/resources/appl
 |---|---|---|
 | `DB_USERNAME` | `postgres` | Database user |
 | `DB_PASSWORD` | none, so it must be set | Database password |
+| `ADMIN_EMAIL` | none | Email of the first admin, created on startup while there are no staff users |
+| `ADMIN_PASSWORD` | none | Password of the first admin |
 
 ## Tests
 

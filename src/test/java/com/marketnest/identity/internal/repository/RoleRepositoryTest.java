@@ -9,6 +9,7 @@ import com.marketnest.identity.internal.entity.RolePermission;
 import com.marketnest.shared.persistence.JpaAuditingConfig;
 import com.marketnest.shared.persistence.PostgresContainerConfig;
 import jakarta.persistence.PersistenceException;
+import java.util.List;
 import java.util.UUID;
 import org.hibernate.Hibernate;
 import org.junit.jupiter.api.Test;
@@ -41,37 +42,54 @@ class RoleRepositoryTest {
     }
 
     @Test
-    void findByName() {
-        save(new Role("ADMIN", "Full access"));
+    void defaultRolesAreSeeded() {
+        assertThat(codes("ADMIN")).containsExactlyInAnyOrder(
+            "user:read", "user:manage", "staff:manage", "role:manage", "product:manage",
+            "product:approve", "order:read", "order:manage", "review:moderate");
+        assertThat(codes("SUPPORT"))
+            .containsExactlyInAnyOrder("user:read", "user:manage", "order:read", "order:manage");
+        assertThat(codes("CATALOG_MANAGER"))
+            .containsExactlyInAnyOrder("product:manage", "product:approve", "review:moderate");
+    }
 
-        assertThat(roles.findByName("ADMIN"))
+    private List<String> codes(String roleName) {
+        return roles.findWithPermissionsByName(roleName).orElseThrow().getRolePermissions().stream()
+            .map(rp -> rp.getPermission().getCode())
+            .toList();
+    }
+
+    @Test
+    void findByName() {
+        save(new Role("EDITOR", "Full access"));
+
+        assertThat(roles.findByName("EDITOR"))
             .get()
             .extracting(Role::getDescription)
             .isEqualTo("Full access");
-        assertThat(roles.findByName("SUPPORT")).isEmpty();
+        assertThat(roles.findByName("AUDITOR")).isEmpty();
     }
 
     @Test
     void existsByName() {
-        save(new Role("ADMIN", null));
+        save(new Role("EDITOR", null));
 
-        assertThat(roles.existsByName("ADMIN")).isTrue();
-        assertThat(roles.existsByName("SUPPORT")).isFalse();
+        assertThat(roles.existsByName("EDITOR")).isTrue();
+        assertThat(roles.existsByName("AUDITOR")).isFalse();
     }
 
     @Test
     void rejectsDuplicateName() {
-        save(new Role("ADMIN", null));
+        save(new Role("EDITOR", null));
 
-        assertThatThrownBy(() -> roles.saveAndFlush(new Role("ADMIN", null)))
+        assertThatThrownBy(() -> roles.saveAndFlush(new Role("EDITOR", null)))
             .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
     void findWithPermissionsByIdLoadsPermissions() {
-        Role role = new Role("CATALOG_MANAGER", null);
-        role.addPermission(permission("product:approve"));
-        role.addPermission(permission("product:delete"));
+        Role role = new Role("MERCHANDISER", null);
+        role.addPermission(permission("report:export"));
+        role.addPermission(permission("report:delete"));
         UUID id = save(role).getId();
 
         Role found = roles.findWithPermissionsById(id).orElseThrow();
@@ -81,16 +99,16 @@ class RoleRepositoryTest {
         assertThat(found.getRolePermissions())
             .extracting(RolePermission::getPermission)
             .extracting(Permission::getCode)
-            .containsExactlyInAnyOrder("product:approve", "product:delete");
+            .containsExactlyInAnyOrder("report:export", "report:delete");
     }
 
     @Test
     void findWithPermissionsByNameLoadsPermissions() {
-        Role role = new Role("SUPPORT", null);
+        Role role = new Role("AUDITOR", null);
         role.addPermission(permission("user:suspend"));
         save(role);
 
-        Role found = roles.findWithPermissionsByName("SUPPORT").orElseThrow();
+        Role found = roles.findWithPermissionsByName("AUDITOR").orElseThrow();
         em.clear();
 
         assertThat(found.getRolePermissions())
@@ -111,21 +129,22 @@ class RoleRepositoryTest {
 
     @Test
     void savingTheRoleSavesItsPermissionLinks() {
-        Role role = new Role("ADMIN", null);
-        role.addPermission(permission("product:approve"));
-        save(role);
+        Role role = new Role("EDITOR", null);
+        role.addPermission(permission("report:export"));
+        UUID id = save(role).getId();
 
         Long links = em.getEntityManager()
-            .createQuery("select count(rp) from RolePermission rp", Long.class)
+            .createQuery("select count(rp) from RolePermission rp where rp.role.id = :id", Long.class)
+            .setParameter("id", id)
             .getSingleResult();
         assertThat(links).isEqualTo(1);
     }
 
     @Test
     void removePermissionDeletesTheLink() {
-        Permission approve = permission("product:approve");
-        Permission delete = permission("product:delete");
-        Role role = new Role("ADMIN", null);
+        Permission approve = permission("report:export");
+        Permission delete = permission("report:delete");
+        Role role = new Role("EDITOR", null);
         role.addPermission(approve);
         role.addPermission(delete);
         UUID id = save(role).getId();
@@ -137,13 +156,13 @@ class RoleRepositoryTest {
         assertThat(roles.findWithPermissionsById(id).orElseThrow().getRolePermissions())
             .extracting(RolePermission::getPermission)
             .extracting(Permission::getCode)
-            .containsExactly("product:approve");
+            .containsExactly("report:export");
     }
 
     @Test
     void deletingTheRoleDeletesItsLinksButNotThePermissions() {
-        Role role = new Role("ADMIN", null);
-        role.addPermission(permission("product:approve"));
+        Role role = new Role("EDITOR", null);
+        role.addPermission(permission("report:export"));
         UUID id = save(role).getId();
 
         roles.delete(roles.findWithPermissionsById(id).orElseThrow());
@@ -151,20 +170,20 @@ class RoleRepositoryTest {
         em.clear();
 
         Long links = em.getEntityManager()
-            .createQuery("select count(rp) from RolePermission rp", Long.class)
-            .getSingleResult();
-        Long permissions = em.getEntityManager()
-            .createQuery("select count(p) from Permission p", Long.class)
+            .createQuery("select count(rp) from RolePermission rp where rp.role.id = :id", Long.class)
+            .setParameter("id", id)
             .getSingleResult();
         assertThat(roles.findById(id)).isEmpty();
         assertThat(links).isZero();
-        assertThat(permissions).isEqualTo(1);
+        assertThat(em.getEntityManager()
+            .createQuery("select p from Permission p where p.code = 'report:export'", Permission.class)
+            .getResultList()).hasSize(1);
     }
 
     @Test
     void removePermissionWorksWithAPermissionLoadedSeparately() {
-        Permission approve = permission("product:approve");
-        Role role = new Role("ADMIN", null);
+        Permission approve = permission("report:export");
+        Role role = new Role("EDITOR", null);
         role.addPermission(approve);
         UUID id = save(role).getId();
 
@@ -181,8 +200,8 @@ class RoleRepositoryTest {
 
     @Test
     void addPermissionSkipsAPermissionLoadedSeparately() {
-        Permission approve = permission("product:approve");
-        Role role = new Role("ADMIN", null);
+        Permission approve = permission("report:export");
+        Role role = new Role("EDITOR", null);
         role.addPermission(approve);
         UUID id = save(role).getId();
 
@@ -198,8 +217,8 @@ class RoleRepositoryTest {
 
     @Test
     void databaseRejectsTheSameLinkTwice() {
-        Permission approve = permission("product:approve");
-        Role role = em.persist(new Role("ADMIN", null));
+        Permission approve = permission("report:export");
+        Role role = em.persist(new Role("EDITOR", null));
         em.persist(new RolePermission(role, approve));
 
         assertThatThrownBy(() -> em.persistAndFlush(new RolePermission(role, approve)))

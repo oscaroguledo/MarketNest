@@ -35,59 +35,59 @@ class PermissionRepositoryTest {
 
     @Test
     void findByCode() {
-        save("product:approve");
+        save("report:export");
 
-        assertThat(permissions.findByCode("product:approve")).isPresent();
-        assertThat(permissions.findByCode("product:delete")).isEmpty();
+        assertThat(permissions.findByCode("report:export")).isPresent();
+        assertThat(permissions.findByCode("report:delete")).isEmpty();
     }
 
     @Test
     void existsByCode() {
-        save("product:approve");
+        save("report:export");
 
-        assertThat(permissions.existsByCode("product:approve")).isTrue();
-        assertThat(permissions.existsByCode("product:delete")).isFalse();
+        assertThat(permissions.existsByCode("report:export")).isTrue();
+        assertThat(permissions.existsByCode("report:delete")).isFalse();
     }
 
     @Test
     void rejectsDuplicateCode() {
-        save("product:approve");
+        save("report:export");
 
-        assertThatThrownBy(() -> permissions.saveAndFlush(new Permission("product:approve", null)))
+        assertThatThrownBy(() -> permissions.saveAndFlush(new Permission("report:export", null)))
             .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
     void findAllByCodeInReturnsTheMatches() {
-        save("product:approve");
-        save("product:delete");
+        save("report:export");
+        save("report:delete");
         save("user:suspend");
 
-        assertThat(permissions.findAllByCodeIn(List.of("product:approve", "user:suspend")))
+        assertThat(permissions.findAllByCodeIn(List.of("report:export", "user:suspend")))
             .extracting(Permission::getCode)
-            .containsExactlyInAnyOrder("product:approve", "user:suspend");
+            .containsExactlyInAnyOrder("report:export", "user:suspend");
     }
 
     @Test
     void findAllByCodeInLeavesOutUnknownCodes() {
-        save("product:approve");
+        save("report:export");
 
-        assertThat(permissions.findAllByCodeIn(List.of("product:approve", "typo:here")))
+        assertThat(permissions.findAllByCodeIn(List.of("report:export", "typo:here")))
             .extracting(Permission::getCode)
-            .containsExactly("product:approve");
+            .containsExactly("report:export");
     }
 
     @Test
     void findAllByCodeInWithNoCodes() {
-        save("product:approve");
+        save("report:export");
 
         assertThat(permissions.findAllByCodeIn(List.of())).isEmpty();
     }
 
     @Test
     void cannotDeleteAPermissionARoleStillHas() {
-        Permission approve = em.persist(new Permission("product:approve", null));
-        Role role = new Role("ADMIN", null);
+        Permission approve = em.persist(new Permission("report:export", null));
+        Role role = new Role("EDITOR", null);
         role.addPermission(approve);
         em.persistAndFlush(role);
         em.clear();

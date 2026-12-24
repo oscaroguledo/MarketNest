@@ -26,6 +26,8 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @EntityGraph(attributePaths = "addresses")
     Optional<User> findWithAddressesById(UUID id);
 
+    boolean existsByUserType(User.UserType userType);
+
     // these expect a normalized email, use the methods above
 
     @Query("select u from User u where u.email = :email")

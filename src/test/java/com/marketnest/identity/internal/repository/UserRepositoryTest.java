@@ -68,8 +68,8 @@ class UserRepositoryTest {
 
     @Test
     void findWithPermissionsByEmailLoadsRoleAndPermissions() {
-        Permission approve = em.persist(new Permission("product:approve", null));
-        Role role = new Role("CATALOG_MANAGER", null);
+        Permission approve = em.persist(new Permission("report:export", null));
+        Role role = new Role("MERCHANDISER", null);
         role.addPermission(approve);
         em.persist(role);
 
@@ -84,7 +84,7 @@ class UserRepositoryTest {
         assertThat(found.getRole().getRolePermissions())
             .extracting(RolePermission::getPermission)
             .extracting(Permission::getCode)
-            .containsExactly("product:approve");
+            .containsExactly("report:export");
     }
 
     @Test

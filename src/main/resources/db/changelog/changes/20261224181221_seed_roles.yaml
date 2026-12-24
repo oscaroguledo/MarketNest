@@ -1,0 +1,54 @@
+databaseChangeLog:
+- changeSet:
+    id: seed-default-permissions
+    author: marketnest
+    changes:
+    - sql:
+        sql: >
+          INSERT INTO permissions (id, code, description, created_at, updated_at) VALUES
+            (gen_random_uuid(), 'user:read', 'View users', now(), now()),
+            (gen_random_uuid(), 'user:manage', 'Edit, suspend and reactivate users', now(), now()),
+            (gen_random_uuid(), 'staff:manage', 'Create staff and assign their roles', now(), now()),
+            (gen_random_uuid(), 'role:manage', 'Create and edit roles', now(), now()),
+            (gen_random_uuid(), 'product:manage', 'Create and edit products', now(), now()),
+            (gen_random_uuid(), 'product:approve', 'Approve vendor products', now(), now()),
+            (gen_random_uuid(), 'order:read', 'View orders', now(), now()),
+            (gen_random_uuid(), 'order:manage', 'Update and refund orders', now(), now()),
+            (gen_random_uuid(), 'review:moderate', 'Remove reviews', now(), now());
+    rollback:
+    - sql:
+        sql: >
+          DELETE FROM permissions WHERE code IN ('user:read', 'user:manage', 'staff:manage',
+            'role:manage', 'product:manage', 'product:approve', 'order:read', 'order:manage',
+            'review:moderate');
+- changeSet:
+    id: seed-default-roles
+    author: marketnest
+    changes:
+    - sql:
+        sql: >
+          INSERT INTO roles (id, name, description, created_at, updated_at) VALUES
+            (gen_random_uuid(), 'ADMIN', 'Full access', now(), now()),
+            (gen_random_uuid(), 'SUPPORT', 'Helps customers with accounts and orders', now(), now()),
+            (gen_random_uuid(), 'CATALOG_MANAGER', 'Looks after products and reviews', now(), now());
+    rollback:
+    - sql:
+        sql: DELETE FROM roles WHERE name IN ('ADMIN', 'SUPPORT', 'CATALOG_MANAGER');
+- changeSet:
+    id: seed-default-role-permissions
+    author: marketnest
+    changes:
+    - sql:
+        sql: >
+          INSERT INTO role_permissions (id, role_id, permission_id, created_at, updated_at)
+          SELECT gen_random_uuid(), r.id, p.id, now(), now()
+          FROM roles r JOIN permissions p ON
+            r.name = 'ADMIN'
+            OR (r.name = 'SUPPORT' AND p.code IN ('user:read', 'user:manage', 'order:read', 'order:manage'))
+            OR (r.name = 'CATALOG_MANAGER' AND p.code IN ('product:manage', 'product:approve', 'review:moderate'))
+          WHERE r.name IN ('ADMIN', 'SUPPORT', 'CATALOG_MANAGER');
+    rollback:
+    - sql:
+        sql: >
+          DELETE FROM role_permissions WHERE role_id IN
+            (SELECT id FROM roles WHERE name IN ('ADMIN', 'SUPPORT', 'CATALOG_MANAGER'));
