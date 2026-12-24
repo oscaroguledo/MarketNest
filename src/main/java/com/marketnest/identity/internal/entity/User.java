@@ -30,6 +30,21 @@ import java.util.UUID;
 )
 public class User extends AuditableEntity {
 
+    /** What kind of account this is. Only STAFF users can have a role. */
+    public enum UserType {
+        CUSTOMER,
+        VENDOR,
+        STAFF
+    }
+
+    /** Where the account is in its lifecycle. New accounts start as PENDING_VERIFICATION. */
+    public enum AccountStatus {
+        PENDING_VERIFICATION,
+        ACTIVE,
+        SUSPENDED,
+        DEACTIVATED
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "id", nullable = false, updatable = false)

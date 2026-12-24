@@ -20,6 +20,21 @@ import java.util.UUID;
 )
 public class UserAddress extends AuditableEntity {
 
+    /** What the address can be used for. BOTH counts as billing and as delivery. */
+    public enum AddressType {
+        BILLING,
+        DELIVERY,
+        BOTH;
+
+        public boolean isBilling() {
+            return this == BILLING || this == BOTH;
+        }
+
+        public boolean isDelivery() {
+            return this == DELIVERY || this == BOTH;
+        }
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "id", nullable = false, updatable = false)
