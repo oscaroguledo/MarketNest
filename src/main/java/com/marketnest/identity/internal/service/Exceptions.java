@@ -1,5 +1,6 @@
 package com.marketnest.identity.internal.service;
 
+import java.util.Collection;
 import java.util.UUID;
 
 public final class Exceptions {
@@ -25,6 +26,34 @@ public final class Exceptions {
 
         public InvalidPasswordException() {
             super("Current password is wrong");
+        }
+    }
+
+    public static class RoleAlreadyExistsException extends RuntimeException {
+
+        public RoleAlreadyExistsException(String name) {
+            super("Role already exists: " + name);
+        }
+    }
+
+    public static class RoleInUseException extends RuntimeException {
+
+        public RoleInUseException(String name) {
+            super("Role " + name + " is still assigned to staff");
+        }
+    }
+
+    public static class ProtectedRoleException extends RuntimeException {
+
+        public ProtectedRoleException(String name) {
+            super("Role " + name + " can't be changed or deleted");
+        }
+    }
+
+    public static class UnknownPermissionsException extends RuntimeException {
+
+        public UnknownPermissionsException(Collection<String> codes) {
+            super("Unknown permissions: " + String.join(", ", codes));
         }
     }
 }

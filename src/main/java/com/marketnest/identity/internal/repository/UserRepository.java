@@ -28,6 +28,8 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     boolean existsByUserType(User.UserType userType);
 
+    boolean existsByRoleId(UUID roleId);
+
     // these expect a normalized email, use the methods above
 
     @Query("select u from User u where u.email = :email")
