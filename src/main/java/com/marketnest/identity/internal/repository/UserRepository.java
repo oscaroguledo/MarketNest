@@ -26,6 +26,9 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @EntityGraph(attributePaths = "addresses")
     Optional<User> findWithAddressesById(UUID id);
 
+    @EntityGraph(attributePaths = {"role", "role.rolePermissions", "role.rolePermissions.permission"})
+    Optional<User> findWithPermissionsById(UUID id);
+
     boolean existsByUserType(User.UserType userType);
 
     boolean existsByRoleId(UUID roleId);

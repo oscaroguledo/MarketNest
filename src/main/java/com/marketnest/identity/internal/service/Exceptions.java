@@ -1,7 +1,6 @@
 package com.marketnest.identity.internal.service;
 
 import java.util.Collection;
-import java.util.UUID;
 
 public final class Exceptions {
 
@@ -10,8 +9,8 @@ public final class Exceptions {
 
     public static class NotFoundException extends RuntimeException {
 
-        public NotFoundException(String what, UUID id) {
-            super(what + " " + id + " not found");
+        public NotFoundException(String what, Object key) {
+            super(what + " " + key + " not found");
         }
     }
 

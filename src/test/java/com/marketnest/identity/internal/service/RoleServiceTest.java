@@ -242,14 +242,6 @@ class RoleServiceTest {
     // Permissions
 
     @Test
-    void getPermissionsSortedByCode() {
-        List<Permission> list = List.of(approve, manage);
-        when(permissions.findAll(Sort.by("code"))).thenReturn(list);
-
-        assertThat(service.getPermissions()).isSameAs(list);
-    }
-
-    @Test
     void setPermissionsReplacesThem() {
         Role role = existing("EDITOR", approve, manage);
         when(permissions.findAllByCodeIn(Set.of("product:manage", "review:moderate")))

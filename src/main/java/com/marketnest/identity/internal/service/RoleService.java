@@ -83,10 +83,6 @@ public class RoleService {
 
     // Permissions
 
-    public List<Permission> getPermissions() {
-        return permissions.findAll(Sort.by("code"));
-    }
-
     // replaces the role's permissions with exactly these
     @Transactional
     public Role setPermissions(UUID roleId, Collection<String> permissionCodes) {
