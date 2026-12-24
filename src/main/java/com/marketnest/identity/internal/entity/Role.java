@@ -21,7 +21,7 @@ public class Role extends AuditableEntity {
     @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
 
-    /** e.g. ADMIN, SUPPORT, CATALOG_MANAGER */
+    // e.g. ADMIN, SUPPORT
     @Column(nullable = false, length = 50)
     private String name;
 
@@ -31,7 +31,6 @@ public class Role extends AuditableEntity {
     @OneToMany(mappedBy = "role", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<RolePermission> rolePermissions = new HashSet<>();
 
-    /** Required by JPA. */
     protected Role() {
     }
 
@@ -47,8 +46,6 @@ public class Role extends AuditableEntity {
     public void removePermission(Permission permission) {
         rolePermissions.removeIf(rp -> rp.getPermission().equals(permission));
     }
-
-    // Getters & Setters
 
     public UUID getId() {
         return id;
@@ -70,7 +67,6 @@ public class Role extends AuditableEntity {
         this.description = description;
     }
 
-    /** Read-only view; use addPermission / removePermission to change it. */
     public Set<RolePermission> getRolePermissions() {
         return Collections.unmodifiableSet(rolePermissions);
     }

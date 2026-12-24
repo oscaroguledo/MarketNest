@@ -11,13 +11,7 @@ import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-/**
- * Base class for entities that record when, and by whom, they were created and last updated.
- * Spring Data fills these in on save (see {@link JpaAuditingConfig}); never set them yourself.
- *
- * <p>{@code createdBy} / {@code updatedBy} hold the acting user's id. They are null when there is
- * no signed-in user, e.g. a customer registering themselves or a system job.
- */
+// filled in by Spring Data auditing, *By columns are null when nobody is logged in
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener.class)
 public abstract class AuditableEntity {

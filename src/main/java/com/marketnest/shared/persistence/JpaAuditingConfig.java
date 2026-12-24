@@ -14,11 +14,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 @EnableJpaAuditing(auditorAwareRef = "currentUserAuditor")
 public class JpaAuditingConfig {
 
-    /**
-     * The id of the signed-in user, taken from the authentication's name. With the JWT
-     * resource server that is the token's {@code sub} claim, so tokens must carry the
-     * user's UUID as their subject. Empty when no one is signed in.
-     */
+    // user id comes from the JWT subject
     @Bean
     public AuditorAware<UUID> currentUserAuditor() {
         return () -> {

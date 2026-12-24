@@ -18,14 +18,13 @@ public class Permission extends AuditableEntity {
     @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
 
-    /** Machine-readable key, e.g. "product:approve", "user:suspend". */
+    // e.g. "product:approve"
     @Column(nullable = false, length = 100)
     private String code;
 
     @Column(length = 255)
     private String description;
 
-    /** Required by JPA. */
     protected Permission() {
     }
 
@@ -33,8 +32,6 @@ public class Permission extends AuditableEntity {
         this.code = code;
         this.description = description;
     }
-
-    // Getters & Setters
 
     public UUID getId() {
         return id;

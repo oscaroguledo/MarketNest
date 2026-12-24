@@ -5,22 +5,15 @@ import jakarta.persistence.*;
 import java.util.Locale;
 import java.util.UUID;
 
-/**
- * One entry in a user's address book. Add, remove and set the default through
- * {@link User} ({@code addAddress}, {@code removeAddress}, {@code setDefaultAddress}),
- * which keeps at most one default address per user.
- */
 @Entity
 @Table(
     name = "user_addresses",
     indexes = {
-        // Foreign key: loading a user's address book, and deleting a user.
         @Index(name = "idx_user_addresses_user_id", columnList = "user_id")
     }
 )
 public class UserAddress extends AuditableEntity {
 
-    /** What the address can be used for. BOTH counts as billing and as delivery. */
     public enum AddressType {
         BILLING,
         DELIVERY,
@@ -53,7 +46,6 @@ public class UserAddress extends AuditableEntity {
     @Column(nullable = false, length = 20)
     private AddressType type;
 
-
     // Address
 
     @Column(nullable = false, length = 255)
@@ -65,22 +57,20 @@ public class UserAddress extends AuditableEntity {
     @Column(nullable = false, length = 100)
     private String city;
 
-    /** State, province or region; not every country has one. */
+    // state/province/region, optional
     @Column(length = 100)
     private String state;
 
-    /** Not every country uses postal codes. */
     @Column(length = 20)
     private String postalCode;
 
-    /** ISO 3166-1 alpha-2 code, e.g. "NG", "GB", "US". */
+    // ISO alpha-2, e.g. NG
     @Column(nullable = false, length = 2)
     private String countryCode;
 
     @Column(name = "is_default", nullable = false)
     private boolean isDefault = false;
 
-    /** Required by JPA. */
     protected UserAddress() {
     }
 
@@ -96,7 +86,7 @@ public class UserAddress extends AuditableEntity {
         setCountryCode(countryCode);
     }
 
-    // Only User changes these, so it can keep the one-default rule.
+    // only User should call these
 
     void setUser(User user) {
         this.user = user;
@@ -105,8 +95,6 @@ public class UserAddress extends AuditableEntity {
     void setDefault(boolean isDefault) {
         this.isDefault = isDefault;
     }
-
-    // Getters & Setters
 
     public UUID getId() {
         return id;
@@ -123,7 +111,6 @@ public class UserAddress extends AuditableEntity {
     public void setType(AddressType type) {
         this.type = type;
     }
-
 
     public String getAddressLine1() {
         return addressLine1;
@@ -169,7 +156,6 @@ public class UserAddress extends AuditableEntity {
         return countryCode;
     }
 
-    /** Stored uppercase, e.g. "ng" becomes "NG". */
     public void setCountryCode(String countryCode) {
         this.countryCode = countryCode == null ? null : countryCode.trim().toUpperCase(Locale.ROOT);
     }

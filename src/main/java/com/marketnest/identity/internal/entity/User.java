@@ -17,11 +17,9 @@ import java.util.UUID;
         @UniqueConstraint(name = "uk_users_email", columnNames = "email")
     },
     indexes = {
-        // Foreign key: finding staff by role, and checking for users when a role is deleted.
         @Index(name = "idx_users_role_id", columnList = "role_id")
     },
     check = {
-        // Only staff users may be assigned a role.
         @CheckConstraint(
             name = "ck_users_role_only_for_staff",
             constraint = "user_type = 'STAFF' OR role_id IS NULL"
@@ -30,14 +28,12 @@ import java.util.UUID;
 )
 public class User extends AuditableEntity {
 
-    /** What kind of account this is. Only STAFF users can have a role. */
     public enum UserType {
         CUSTOMER,
         VENDOR,
         STAFF
     }
 
-    /** Where the account is in its lifecycle. New accounts start as PENDING_VERIFICATION. */
     public enum AccountStatus {
         PENDING_VERIFICATION,
         ACTIVE,
@@ -61,7 +57,7 @@ public class User extends AuditableEntity {
     @Column(nullable = false, length = 255)
     private String email;
 
-    /** Optional. Include the country code, e.g. +2348012345678. */
+    // e.g. +2348012345678
     @Column(length = 30)
     private String phoneNumber;
 
@@ -74,7 +70,7 @@ public class User extends AuditableEntity {
     @Column(nullable = false, length = 20)
     private UserType userType;
 
-    /** Only set for STAFF users; always null for CUSTOMER and VENDOR. */
+    // staff only
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "role_id", foreignKey = @ForeignKey(name = "fk_users_role"))
     private Role role;
@@ -102,7 +98,6 @@ public class User extends AuditableEntity {
     @OrderBy("createdAt ASC")
     private List<UserAddress> addresses = new ArrayList<>();
 
-    /** Required by JPA. */
     protected User() {
     }
 
@@ -118,17 +113,15 @@ public class User extends AuditableEntity {
         return userType == UserType.STAFF;
     }
 
-    // Address Book: the only way to change it, so a user has at most one default.
-
-    /** Only customers and vendors have addresses; staff do not. */
-    public boolean canHaveAddresses() {
-        return userType == UserType.CUSTOMER || userType == UserType.VENDOR;
+    // staff get one address, customers and vendors as many as they want
+    public boolean canAddAddress() {
+        return !isStaff() || addresses.isEmpty();
     }
 
-    /** Adds an address. The user's first address becomes the default. */
+    // first address becomes the default
     public void addAddress(UserAddress address) {
-        if (!canHaveAddresses()) {
-            throw new IllegalStateException("Only CUSTOMER and VENDOR users can have addresses; got " + userType);
+        if (!canAddAddress()) {
+            throw new IllegalStateException("Staff users can only have one address");
         }
         address.setUser(this);
         addresses.add(address);
@@ -137,10 +130,7 @@ public class User extends AuditableEntity {
         }
     }
 
-    /**
-     * Removes an address. If it was the default, the oldest remaining address
-     * becomes the default, so a user with addresses always has one.
-     */
+    // if the default was removed, the oldest one left takes over
     public void removeAddress(UserAddress address) {
         if (!addresses.remove(address)) {
             throw new IllegalArgumentException("Address does not belong to this user");
@@ -150,7 +140,6 @@ public class User extends AuditableEntity {
         }
     }
 
-    /** Makes this address the default and clears the flag on all the others. */
     public void setDefaultAddress(UserAddress address) {
         if (!addresses.contains(address)) {
             throw new IllegalArgumentException("Address does not belong to this user");
@@ -164,7 +153,6 @@ public class User extends AuditableEntity {
         return addresses.stream().filter(UserAddress::isDefault).findFirst();
     }
 
-    /** Read-only view; use addAddress / removeAddress / setDefaultAddress to change it. */
     public List<UserAddress> getAddresses() {
         return Collections.unmodifiableList(addresses);
     }
@@ -180,8 +168,6 @@ public class User extends AuditableEntity {
             throw new IllegalStateException("Only STAFF users can have a role; got " + userType);
         }
     }
-
-    // Getters & Setters
 
     public UUID getId() {
         return id;
@@ -207,15 +193,10 @@ public class User extends AuditableEntity {
         return email;
     }
 
-    /** Stored trimmed and lowercase, so uniqueness ignores case. */
     public void setEmail(String email) {
         this.email = normalizeEmail(email);
     }
 
-    /**
-     * Use the same rule when looking a user up by email, for example
-     * {@code repository.findByEmail(User.normalizeEmail(input))}.
-     */
     public static String normalizeEmail(String email) {
         return email == null ? null : email.trim().toLowerCase(Locale.ROOT);
     }
@@ -240,10 +221,9 @@ public class User extends AuditableEntity {
         return userType;
     }
 
-    /** A user who still has addresses cannot become STAFF; remove the addresses first. */
     public void setUserType(UserType userType) {
-        if (userType == UserType.STAFF && !addresses.isEmpty()) {
-            throw new IllegalStateException("Remove this user's addresses before making them STAFF");
+        if (userType == UserType.STAFF && addresses.size() > 1) {
+            throw new IllegalStateException("Staff users can only have one address, remove the others first");
         }
         this.userType = userType;
     }

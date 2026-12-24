@@ -378,11 +378,10 @@ databaseChangeLog:
         referencedTableName: roles
         validate: true
 
-# Written by hand: JPA annotations cannot express these two rules.
 - changeSet:
     id: 1797989279899-17
     author: marketnest
-    comment: Only STAFF users may have a role.
+    comment: staff only roles
     changes:
     - sql:
         sql: >
@@ -395,9 +394,7 @@ databaseChangeLog:
 - changeSet:
     id: 1797989279899-18
     author: marketnest
-    comment: >
-      At most one default address per user. Deferred to commit, so switching the
-      default (set new, clear old) never fails partway through.
+    comment: one default address per user, deferred so switching default works
     changes:
     - sql:
         sql: >

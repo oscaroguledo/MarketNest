@@ -14,8 +14,7 @@ import java.util.UUID;
         )
     },
     indexes = {
-        // The unique constraint above starts with role_id, so it only speeds up lookups by role.
-        // This one covers lookups by permission, and deleting a permission.
+        // unique key above only helps lookups by role
         @Index(name = "idx_role_permissions_permission_id", columnList = "permission_id")
     }
 )
@@ -42,7 +41,6 @@ public class RolePermission extends AuditableEntity {
     )
     private Permission permission;
 
-    /** Required by JPA. */
     protected RolePermission() {
     }
 
@@ -51,7 +49,7 @@ public class RolePermission extends AuditableEntity {
         this.permission = permission;
     }
 
-    // Getters (a link is immutable: delete it and add a new one instead)
+    // no setters, delete and re-add instead
 
     public UUID getId() {
         return id;

@@ -31,8 +31,7 @@ Each module is a package under `src/main/java/com/marketnest/`:
 
 ## Running the app
 
-1. Start PostgreSQL (port 5433) and Redis (port 6378). They use these instead of the usual 5432 and 6379
-   so they don't clash with other projects running on this machine:
+1. Start PostgreSQL (port 5433) and Redis (port 6378):
    ```bash
    docker compose up -d
    ```
