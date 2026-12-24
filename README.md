@@ -126,4 +126,5 @@ These settings are read from environment variables (see `src/main/resources/appl
 ./mvnw test
 ```
 
-The tests start the full application, so PostgreSQL must be running.
+Tests that need a database start their own PostgreSQL with Testcontainers, so Docker must be
+running, but you don't need `docker compose up`.
